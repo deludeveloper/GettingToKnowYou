@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>No Small Talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fredoka:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFE7FB;--ink:#241A4A;--white:#ffffff;
+    --pink:#FF4FA3;--cyan:#12CDE6;--gold:#FFC93C;--lime:#7DE84F;--violet:#9B5DE5;
+    --pink-t:#C81A64;--cyan-t:#097281;--amber-t:#8A5E00;--green-t:#276E17;--violet-t:#6330B0;
+    --violet-lt:#EEE3FB;--pink-lt:#FFE1EF;--gold-lt:#FFF1CC;--cyan-lt:#D8F6FB;
+    --radius:20px;--radius-sm:12px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Fredoka',system-ui,sans-serif;color:var(--ink);background:var(--paper);
+    background-image:linear-gradient(rgba(155,93,229,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(155,93,229,0.05) 1px,transparent 1px);
+    background-size:30px 30px;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+  }
+  .backdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+  .backdrop svg{position:absolute;}
+  .b1{top:-50px;left:-50px;} .b2{top:70px;right:-55px;} .b3{top:57%;left:-80px;transform:rotate(-8deg);}
+  .b4{bottom:-70px;right:-70px;} .b5{bottom:34px;left:14px;} .b6{top:42%;right:-45px;transform:rotate(12deg);}
+  .b7{bottom:14%;right:20px;} .b8{top:24%;left:14px;}
+
+  .app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:22px 18px 60px;}
+
+  .masthead{text-align:center;margin:6px 0 10px;}
+  .wordmark{font-family:'Bungee',cursive;font-size:clamp(2.2rem,11vw,3.2rem);line-height:0.92;letter-spacing:0.01em;color:var(--pink);margin:0;}
+  .subtitle{font-family:'Space Mono',monospace;font-size:0.8rem;letter-spacing:0.1em;color:var(--violet-t);margin:16px 0 0;}
+
+  .view{display:none;}
+  .view.active{display:block;animation:fadein 0.3s ease both;}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .eyebrow{font-family:'Space Mono',monospace;font-size:0.8rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--violet-t);text-align:center;margin:22px 0 4px;min-height:1em;}
+  .prompt{text-align:center;font-size:1.28rem;font-weight:600;margin:0 0 16px;min-height:1.4em;}
+
+  .catcher-wrap{display:flex;justify-content:center;margin:6px 0;}
+  .catcher-stage{background:var(--white);border:2px solid var(--ink);border-radius:26px;box-shadow:0 10px 28px rgba(36,26,74,0.13);padding:18px;display:inline-block;max-width:100%;}
+  .catcher{position:relative;width:min(74vw,330px);height:min(74vw,330px);transform-origin:center;will-change:transform;}
+  .creases{position:absolute;inset:0;pointer-events:none;z-index:2;}
+  .creases line,.creases rect{stroke:var(--ink);fill:none;}
+  .catcher .hub{position:absolute;top:50%;left:50%;width:12px;height:12px;transform:translate(-50%,-50%);background:var(--ink);border-radius:50%;z-index:4;pointer-events:none;}
+
+  .flap{position:absolute;width:50%;height:50%;border:none;padding:0;margin:0;cursor:pointer;z-index:1;}
+  .flap:not(:disabled):hover{filter:brightness(1.06);}
+  .flap:disabled{cursor:default;}
+  .flap:focus-visible{outline:4px solid var(--ink);outline-offset:-6px;}
+  .flap .name{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--white);border:2px solid var(--ink);border-radius:20px;padding:5px 12px;font-family:'Fredoka',sans-serif;font-weight:700;font-size:0.92rem;color:var(--ink);pointer-events:none;white-space:nowrap;box-shadow:0 2px 7px rgba(36,26,74,0.18);}
+
+  .btn{font-family:'Fredoka',sans-serif;font-weight:600;font-size:1.05rem;color:var(--ink);background:var(--pink);border:2px solid var(--ink);border-radius:var(--radius-sm);padding:11px 22px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(36,26,74,0.16);display:inline-flex;align-items:center;justify-content:center;transition:transform 0.1s ease,box-shadow 0.1s ease;}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(36,26,74,0.2);}
+  .btn:active{transform:translateY(1px);box-shadow:0 2px 6px rgba(36,26,74,0.16);}
+  .btn:focus-visible{outline:4px solid var(--violet-t);outline-offset:2px;}
+  .btn.cyan{background:var(--cyan);}
+  .btn.ghost{background:var(--white);}
+  .btn.small{font-size:0.92rem;padding:9px 15px;box-shadow:0 2px 8px rgba(36,26,74,0.14);}
+  .btn:disabled{opacity:0.4;cursor:default;box-shadow:none;transform:none;}
+  .btn:disabled:hover{transform:none;box-shadow:none;}
+  .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
+
+  .topbar{display:flex;align-items:center;gap:12px;margin:6px 0 18px;}
+  .topbar .btn{border:none;background:transparent;box-shadow:none;color:var(--violet-t);padding:6px 2px;min-height:auto;font-weight:600;}
+  .topbar .btn:hover{transform:none;box-shadow:none;text-decoration:underline;}
+  .style-chip{display:inline-flex;align-items:center;gap:10px;font-family:'Bungee',cursive;font-size:1.5rem;color:var(--ink);background:transparent;border:none;padding:0;box-shadow:none;}
+  .dot{width:15px;height:15px;border-radius:4px;flex:none;transform:rotate(45deg);}
+  .round-desc{font-family:'Fredoka',sans-serif;font-size:1rem;line-height:1.4;font-weight:500;margin:12px 2px 0;text-align:left;}
+  .stage{border:2px solid var(--ink);border-radius:var(--radius);box-shadow:0 10px 28px rgba(36,26,74,0.12);padding:30px 24px;text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:14px;margin-top:16px;background:var(--white);}
+  .stage.shake{animation:drawin 0.2s ease both;}
+  @keyframes drawin{from{opacity:0;transform:translateY(9px);}to{opacity:1;transform:none;}}
+  .q-label{font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;opacity:0.75;}
+  .q-text{font-size:1.5rem;font-weight:500;line-height:1.35;}
+  .q-placeholder{font-size:1.1rem;opacity:0.6;}
+  .turn{display:inline-block;font-family:'Space Mono',monospace;font-size:0.82rem;letter-spacing:0.06em;color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:20px;padding:5px 13px;align-self:center;}
+  .round-actions{margin-top:20px;text-align:center;}
+  .listbox{margin-top:16px;display:none;}
+  .confirm{display:none;margin-top:14px;text-align:center;background:var(--white);border:2px solid var(--ink);border-radius:var(--radius);box-shadow:0 6px 18px rgba(36,26,74,0.12);padding:16px 18px;}
+  .confirm.show{display:block;}
+  .confirm .confirm-q{margin:0 0 12px;font-size:1.08rem;font-weight:600;}
+  .listbox.show{display:block;}
+  .listbox ol{margin:0;padding:0;list-style:none;counter-reset:qc;}
+  .listbox li{background:var(--white);border:2px solid var(--ink);border-radius:var(--radius-sm);padding:11px 13px 11px 42px;margin:0 0 9px;position:relative;font-size:1rem;line-height:1.4;}
+  .listbox ol li::before{counter-increment:qc;content:counter(qc);position:absolute;left:11px;top:10px;font-family:'Bungee',cursive;font-size:0.82rem;color:var(--pink-t);}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true">
+  <svg class="b1" width="220" height="220" viewBox="0 0 100 100"><path d="M0 0 L100 0 A100 100 0 0 1 0 100 Z" fill="#FFC93C"/></svg>
+  <svg class="b2" width="180" height="180" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#12CDE6" stroke-width="7"/><circle cx="50" cy="50" r="28" fill="none" stroke="#12CDE6" stroke-width="7"/><circle cx="50" cy="50" r="10" fill="#12CDE6"/></svg>
+  <svg class="b3" width="250" height="72" viewBox="0 0 250 72"><path d="M8 42 Q42 6 76 42 T144 42 T212 42 T280 42" fill="none" stroke="#FF4FA3" stroke-width="13" stroke-linecap="round"/></svg>
+  <svg class="b4" width="250" height="250" viewBox="0 0 100 100"><path d="M50 4 C80 4 96 24 96 52 C96 84 72 96 46 96 C18 96 4 74 6 46 C8 20 24 4 50 4 Z" fill="#7DE84F"/></svg>
+  <svg class="b5" width="92" height="150" viewBox="0 0 60 100"><path d="M34 2 L8 54 L28 54 L20 98 L52 40 L30 40 Z" fill="#9B5DE5" stroke="#241A4A" stroke-width="3" stroke-linejoin="round"/></svg>
+  <svg class="b6" width="150" height="150" viewBox="0 0 100 100"><polygon points="50,6 94,90 6,90" fill="none" stroke="#FF4FA3" stroke-width="8"/></svg>
+  <svg class="b7" width="130" height="74" viewBox="0 0 130 74"><circle cx="26" cy="38" r="24" fill="#FFC93C"/><circle cx="80" cy="26" r="13" fill="none" stroke="#12CDE6" stroke-width="6"/><circle cx="106" cy="56" r="9" fill="#FF4FA3"/></svg>
+  <svg class="b8" width="82" height="82" viewBox="0 0 40 40"><path d="M20 2 V38 M2 20 H38" stroke="#9B5DE5" stroke-width="8" stroke-linecap="round"/></svg>
+</div>
+
+<div class="app">
+  <header class="masthead">
+    <h1 class="wordmark">NO<br>SMALL<br>TALK</h1>
+    <p class="subtitle">A paper fortune teller with four categories of questions, for you and someone you're into.</p>
+  </header>
+
+  <section class="view active" id="view-catcher" aria-label="Category picker">
+    <p class="eyebrow" id="cat-eyebrow"></p>
+    <p class="prompt" id="cat-prompt">Tap a corner to open it.</p>
+    <div class="catcher-wrap">
+      <div class="catcher-stage">
+        <div class="catcher" id="catcher">
+          <div id="flaps"></div>
+          <svg class="creases" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="1.25" y="1.25" width="97.5" height="97.5" stroke-width="2.2"/>
+            <line x1="50" y1="0" x2="50" y2="100" stroke-width="1.6"/>
+            <line x1="0" y1="50" x2="100" y2="50" stroke-width="1.6"/>
+          </svg>
+          <div class="hub"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-round" aria-label="Question round">
+    <div class="topbar"><button class="btn ghost small" id="back-btn">&larr; Fold Again</button></div>
+    <div class="style-chip"><span class="dot" id="round-dot"></span><span id="round-title"></span></div>
+    <p class="round-desc" id="round-desc"></p>
+    <div class="stage" id="stage"><div class="q-placeholder" id="stage-body">Draw a question below.</div></div>
+    <div class="round-actions">
+      <div class="btn-row">
+        <button class="btn ghost small" id="prev-btn">Previous</button>
+        <button class="btn cyan" id="draw-btn">Draw a Question</button>
+        <button class="btn ghost small" id="list-btn">See All</button>
+      </div>
+    </div>
+    <div class="confirm" id="see-confirm">
+      <p class="confirm-q">See all at once?</p>
+      <div class="btn-row">
+        <button class="btn cyan small" id="confirm-yes">Show Me All</button>
+        <button class="btn ghost small" id="confirm-no">Never Mind</button>
+      </div>
+    </div>
+    <div class="listbox" id="listbox"></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+var STYLES = {
+  deep:{ name:"Deep End", color:"var(--violet)", tcolor:"var(--violet-t)", tint:"var(--violet-lt)",
+    desc:"These skip the surface and go straight to what you actually feel.",
+    items:[
+      "What do you want that you've never said out loud?",
+      "When did you last feel completely alive, and what was happening?",
+      "What's a compliment you've never been able to believe about yourself?",
+      "What did you believe hard five years ago that you've quietly dropped?",
+      "Who knows you best, and what do even they get wrong about you?",
+      "What makes you feel actually seen by someone?",
+      "What's a version of your life you sometimes wish you'd chosen?",
+      "What did you think was normal growing up that definitely wasn't?",
+      "What's the kindest thing anyone has done for you, and did you ever tell them what it meant?",
+      "What are you doing when you lose track of time?",
+      "What are you still trying to forgive?",
+      "What's a fear you have that you know isn't rational?"
+    ]},
+  flirt:{ name:"Flirt", color:"var(--pink)", tcolor:"var(--pink-t)", tint:"var(--pink-lt)",
+    desc:"Questions about attraction, chemistry, and how you act when you catch feelings.",
+    items:[
+      "What's attractive to you that has nothing to do with looks?",
+      "What does a great, boring Tuesday with someone look like to you?",
+      "When you're stressed, do you want space or closeness, and how would I know which?",
+      "What was your first impression of me, and how did it hold up?",
+      "How do you show someone you care before you're ready to say it?",
+      "What makes you feel wanted?",
+      "What did a past relationship teach you that you're glad you know now?",
+      "When did you last really let someone take care of you?",
+      "What's a small thing someone could do that would completely win you over?",
+      "What are you like when you have a crush?",
+      "What would you want someone to know before dating you?",
+      "What's a green flag you notice right away?"
+    ]},
+  chaos:{ name:"Chaos", color:"var(--gold)", tcolor:"var(--amber-t)", tint:"var(--gold-lt)",
+    desc:"Expect ridiculous hypotheticals and impossible what-ifs.",
+    items:[
+      "If an amusement park were built entirely from your fears, what are the three main rides?",
+      "What's a weirdly specific thing that makes you irrationally angry?",
+      "What's the most embarrassing thing you've ever done?",
+      "If your twenties were a movie, what's the genre and who got miscast?",
+      "What's a completely useless talent you have?",
+      "What's the dumbest injury you've ever gotten, and what story do you tell instead?",
+      "What's the most unhinged thing in your search history this week?",
+      "If you had to eat one meal on repeat for a year, what is it and when do you crack?",
+      "What's the weirdest compliment you've ever gotten?",
+      "What recurring moment in your life deserves a laugh track?",
+      "Warn me about your sense of humor.",
+      "What would you do with a free year and enough money not to work?"
+    ]},
+  hot:{ name:"Hot Takes", color:"var(--cyan)", tcolor:"var(--cyan-t)", tint:"var(--cyan-lt)",
+    desc:"Bring strong opinions and be ready to defend something unhinged.",
+    items:[
+      "What does everyone love that you think is actually terrible?",
+      "What's a hill you'll absolutely die on, and how'd you end up on it?",
+      "What's something everyone admires that you quietly can't stand?",
+      "What's a red flag you've ignored way too easily?",
+      "What's the pettiest thing that instantly lowers your opinion of someone?",
+      "What's a rule you break on principle?",
+      "What have you changed your mind about that surprised even you?",
+      "What's an unpopular food opinion you'll stand behind?",
+      "What's overrated about the way people date now?",
+      "What's a small thing that tells you everything about a person?",
+      "What's something people find charming that grates on you?",
+      "What's a compliment that's actually an insult?"
+    ]}
+};
+
+var FLAPS = [
+  {id:"deep",  color:"var(--violet)", left:0,  top:0},
+  {id:"flirt", color:"var(--pink)",   left:50, top:0},
+  {id:"chaos", color:"var(--gold)",   left:0,  top:50},
+  {id:"hot",   color:"var(--cyan)",   left:50, top:50}
+];
+
+var catcher=document.getElementById('catcher');
+var flapWrap=document.getElementById('flaps');
+var busy=false;
+
+function buildFlaps(){
+  flapWrap.innerHTML="";
+  FLAPS.forEach(function(f){
+    var s=STYLES[f.id];
+    var b=document.createElement('button');
+    b.className='flap';
+    b.style.left=f.left+'%'; b.style.top=f.top+'%'; b.style.background=f.color;
+    b.setAttribute('aria-label',s.name);
+    var nm=document.createElement('span'); nm.className='name'; nm.textContent=s.name;
+    b.appendChild(nm);
+    b.addEventListener('click',function(){ onPick(f.id); });
+    flapWrap.appendChild(b);
+  });
+}
+function setFlapsEnabled(on){ var b=flapWrap.querySelectorAll('.flap'); for(var i=0;i<b.length;i++){ b[i].disabled=!on; } }
+
+function delay(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function fold(axis){
+  if(reduce||!catcher.animate) return Promise.resolve();
+  var frames=axis==='x'
+    ? [{transform:'scale(1,1)'},{transform:'scale(0.14,1.03)'},{transform:'scale(1,1)'}]
+    : [{transform:'scale(1,1)'},{transform:'scale(1.03,0.14)'},{transform:'scale(1,1)'}];
+  var a=catcher.animate(frames,{duration:185,easing:'ease-in-out'});
+  var done=a.finished?a.finished:new Promise(function(r){a.onfinish=r;});
+  return done.then(function(){ return delay(20); });
+}
+
+var eyebrow=document.getElementById('cat-eyebrow');
+var promptEl=document.getElementById('cat-prompt');
+
+function resetCatcher(){ busy=false; setFlapsEnabled(true); eyebrow.textContent=""; promptEl.textContent="Tap a corner to open it."; }
+
+function onPick(id){
+  if(busy)return; busy=true; setFlapsEnabled(false);
+  eyebrow.textContent="Opening"; promptEl.textContent=STYLES[id].name;
+  fold('x').then(function(){ return fold('y'); }).then(function(){ return fold('x'); }).then(function(){
+    openStyle(id); busy=false;
+  });
+}
+
+var viewCatcher=document.getElementById('view-catcher');
+var viewRound=document.getElementById('view-round');
+var roundTitle=document.getElementById('round-title');
+var roundDot=document.getElementById('round-dot');
+var roundDesc=document.getElementById('round-desc');
+var stage=document.getElementById('stage');
+var stageBody=document.getElementById('stage-body');
+var drawBtn=document.getElementById('draw-btn');
+var prevBtn=document.getElementById('prev-btn');
+var listBtn=document.getElementById('list-btn');
+var listbox=document.getElementById('listbox');
+var seeConfirm=document.getElementById('see-confirm');
+var current=null, deck=[], hist=[], cursor=-1, nextTurnFirst=true;
+
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function buildDeck(id){ var n=STYLES[id].items.length; deck=shuffle(Array.from({length:n},function(_,i){return i;})); }
+
+function openStyle(id){
+  current=id; var s=STYLES[id]; buildDeck(id); hist=[]; cursor=-1; nextTurnFirst=true;
+  roundTitle.textContent=s.name; roundDot.style.background=s.color;
+  roundTitle.style.color=s.tcolor; roundDesc.textContent=s.desc; roundDesc.style.color=s.tcolor;
+  stage.style.background=s.tint;
+  drawBtn.textContent='Draw a Question';
+  stageBody.className='q-placeholder'; stageBody.textContent='Draw a question below.';
+  stage.innerHTML=''; stage.appendChild(stageBody);
+  listbox.classList.remove('show'); seeConfirm.classList.remove('show'); listBtn.textContent='See All'; buildList(id);
+  updateNav();
+  viewCatcher.classList.remove('active'); viewRound.classList.add('active');
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  try{ drawBtn.focus(); }catch(e){}
+}
+function pad(n){ return n<10?'0'+n:''+n; }
+function renderEntry(entry){
+  var s=STYLES[current];
+  stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+  stage.innerHTML='';
+  var label=document.createElement('div'); label.className='q-label';
+  label.textContent='No. '+pad(entry.idx+1)+' of '+s.items.length;
+  var text=document.createElement('div'); text.className='q-text'; text.textContent=s.items[entry.idx];
+  stage.appendChild(label); stage.appendChild(text);
+  var turn=document.createElement('span'); turn.className='turn';
+  turn.textContent=entry.turn?'You answer first':'They answer first';
+  stage.appendChild(turn);
+}
+function updateNav(){ prevBtn.disabled=cursor<=0; drawBtn.textContent=hist.length>0?'Draw Another':'Draw a Question'; }
+function drawNext(){
+  if(cursor < hist.length-1){ cursor++; renderEntry(hist[cursor]); updateNav(); return; }
+  if(deck.length===0){ buildDeck(current); }
+  var idx=deck.shift();
+  var turn=nextTurnFirst; nextTurnFirst=!nextTurnFirst;
+  hist.push({idx:idx, turn:turn}); cursor=hist.length-1;
+  renderEntry(hist[cursor]); updateNav();
+}
+function goBack(){ if(cursor>0){ cursor--; renderEntry(hist[cursor]); updateNav(); } }
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function buildList(id){
+  var s=STYLES[id]; var h='<ol>';
+  for(var i=0;i<s.items.length;i++){ h+='<li>'+escapeHtml(s.items[i])+'</li>'; }
+  h+='</ol>'; listbox.innerHTML=h;
+}
+
+document.getElementById('back-btn').addEventListener('click',function(){
+  viewRound.classList.remove('active'); viewCatcher.classList.add('active'); resetCatcher();
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+});
+drawBtn.addEventListener('click',drawNext);
+prevBtn.addEventListener('click',goBack);
+listBtn.addEventListener('click',function(){
+  if(listbox.classList.contains('show')){ listbox.classList.remove('show'); listBtn.textContent='See All'; return; }
+  seeConfirm.querySelector('.confirm-q').textContent='See all '+STYLES[current].items.length+' at once?';
+  seeConfirm.classList.add('show');
+});
+document.getElementById('confirm-yes').addEventListener('click',function(){
+  seeConfirm.classList.remove('show'); listbox.classList.add('show'); listBtn.textContent='Hide List';
+});
+document.getElementById('confirm-no').addEventListener('click',function(){ seeConfirm.classList.remove('show'); });
+
+buildFlaps(); resetCatcher();
+</script>
+</body>
+</html>
