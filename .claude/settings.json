@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "optimaizr": {
+      "source": {
+        "source": "github",
+        "repo": "blendbunjaku/optimaizr"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "optimaizr@optimaizr": true
+  }
+}
